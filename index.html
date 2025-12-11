@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ChronoHabit | Track Time & Habits</title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.29/jspdf.plugin.autotable.min.js"></script>
+
+    <link rel="stylesheet" href="styles.css">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#6366f1">
+<link rel="apple-touch-icon" href="icon-192.png">
+</head>
+<body>
+
+
+    <div class="app-container">
+        
+        <nav class="sidebar">
+            <div class="logo">
+                <i class="fa-solid fa-clock-rotate-left"></i> ChronoHabit
+            </div>
+            <ul class="nav-links">
+                <li class="active" data-tab="tracker">
+                    <i class="fa-solid fa-stopwatch"></i> Time Tracker
+                </li>
+                <li data-tab="habits">
+                    <i class="fa-solid fa-check-circle"></i> Habits
+                </li>
+                <li data-tab="analytics">
+                    <i class="fa-solid fa-chart-pie"></i> Analytics
+                </li>
+                <li data-tab="settings">
+                    <i class="fa-solid fa-gear"></i> Settings
+                </li>
+            </ul>
+        </nav>
+
+        <main class="content">
+            
+            <div id="notification-area"></div>
+
+            <section id="view-tracker" class="view active-view">
+                <header class="view-header">
+                    <h2>Today's Tracker</h2>
+                    <div class="date-controls">
+                        <button id="prev-day-btn"><i class="fa-solid fa-chevron-left"></i></button>
+                        <input type="date" id="current-date-picker">
+                        <button id="next-day-btn"><i class="fa-solid fa-chevron-right"></i></button>
+                    </div>
+                </header>
+
+                <div class="active-timer-card hidden" id="active-timer-card">
+                    <div class="timer-info">
+                        <span class="timer-label">Running Now</span>
+                        <h3 id="timer-activity-name">Activity Name</h3>
+                        <span id="timer-start-time">Started: 00:00:00</span>
+                    </div>
+                    <div class="timer-display" id="timer-display">00:00:00</div>
+                    <button id="stop-timer-btn" class="btn btn-danger btn-large">
+                        <i class="fa-solid fa-stop"></i> STOP
+                    </button>
+                </div>
+
+                <div class="tracker-grid">
+                    <div class="card activities-card">
+                        <div class="card-header">
+                            <h3>Start Activity</h3>
+                            <button class="btn btn-sm btn-outline" id="manage-activities-btn">Manage</button>
+                        </div>
+                        <div id="activities-grid" class="activities-grid">
+                            </div>
+                    </div>
+
+                    <div class="card timeline-card">
+                        <div class="card-header">
+                            <h3>Timeline</h3>
+                            <div class="header-actions">
+                                <button class="btn btn-sm btn-outline" id="add-manual-entry-btn"><i class="fa-solid fa-plus"></i> Manual</button>
+                                <button class="btn btn-sm btn-primary" id="download-daily-pdf"><i class="fa-solid fa-file-pdf"></i> Report</button>
+                            </div>
+                        </div>
+                        <div class="daily-summary" id="daily-summary">
+                            </div>
+                        <ul class="timeline-list" id="timeline-list">
+                            </ul>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-habits" class="view">
+                <header class="view-header">
+                    <h2>Habit Tracker</h2>
+                    <button class="btn btn-primary" id="add-habit-btn"><i class="fa-solid fa-plus"></i> New Habit</button>
+                </header>
+
+                <div class="habits-container" id="habits-list">
+                    </div>
+            </section>
+
+            <section id="view-analytics" class="view">
+                <header class="view-header">
+                    <h2>Analytics</h2>
+                    <select id="analytics-range" class="form-select">
+                        <option value="today">Today</option>
+                        <option value="7days" selected>Last 7 Days</option>
+                        <option value="30days">Last 30 Days</option>
+                        <option value="all">All Time</option>
+                    </select>
+                </header>
+
+                <div class="analytics-grid">
+                    <div class="card">
+                        <h3>Time Distribution</h3>
+                        <div id="analytics-chart-container" class="chart-container">
+                            </div>
+                    </div>
+                    <div class="card">
+                        <h3>Totals by Activity</h3>
+                        <table class="data-table" id="analytics-table">
+                            <thead>
+                                <tr>
+                                    <th>Activity</th>
+                                    <th>Total Time (HH:MM:SS)</th>
+                                    <th>%</th>
+                                </tr>
+                            </thead>
+<script>
+    if ('serviceWorker' in navigator) {
+        navigator.serviceWorker.register('./sw.js')
+            .then(() => console.log('Service Worker Registered'))
+            .catch((err) => console.log('SW Registration Failed', err));
+    }
+</script>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                    <div class="card">
+                        <h3>Habit Performance</h3>
+                        <div id="habit-analytics-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="view-settings" class="view">
+                <header class="view-header">
+                    <h2>Settings & Data</h2>
+                </header>
+                <div class="card">
+                    <h3>Data Management</h3>
+                    <p>Export your data to JSON to backup or move to another device.</p>
+                    <div class="btn-group">
+                        <button class="btn btn-primary" id="export-data-btn"><i class="fa-solid fa-download"></i> Export JSON</button>
+                        <label for="import-file" class="btn btn-outline">
+                            <i class="fa-solid fa-upload"></i> Import JSON
+                        </label>
+                        <input type="file" id="import-file" accept=".json" hidden>
+                    </div>
+                </div>
+                <div class="card danger-zone">
+                    <h3>Danger Zone</h3>
+                    <button class="btn btn-danger" id="reset-all-btn">Reset All Data</button>
+                </div>
+            </section>
+
+        </main>
+    </div>
+
+    <div class="modal" id="modal-activities">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Manage Activities</h2>
+            <form id="activity-form" class="inline-form">
+                <input type="text" id="new-activity-name" placeholder="Activity Name" required>
+                <input type="color" id="new-activity-color" value="#4f46e5">
+                <button type="submit" class="btn btn-primary">Add</button>
+            </form>
+            <ul id="manage-activities-list" class="simple-list"></ul>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-manual-entry">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Add/Edit Time Entry</h2>
+            <form id="manual-entry-form">
+                <input type="hidden" id="entry-id">
+                <div class="form-group">
+                    <label>Activity</label>
+                    <select id="entry-activity" required></select>
+                </div>
+                <div class="form-group">
+                    <label>Date</label>
+                    <input type="date" id="entry-date" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label>Start (HH:MM:SS)</label>
+                        <input type="time" id="entry-start" step="1" required>
+                    </div>
+                    <div class="form-group">
+                        <label>End (HH:MM:SS)</label>
+                        <input type="time" id="entry-end" step="1" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>Notes</label>
+                    <input type="text" id="entry-notes" placeholder="Optional notes...">
+                </div>
+                <div class="form-actions">
+                    <button type="button" id="delete-entry-btn" class="btn btn-danger hidden">Delete</button>
+                    <button type="submit" class="btn btn-primary">Save Entry</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-habit">
+        <div class="modal-content">
+            <span class="close-modal">&times;</span>
+            <h2>Create Habit</h2>
+            <form id="habit-form">
+                <div class="form-group">
+                    <label>Habit Name</label>
+                    <input type="text" id="habit-name" required>
+                </div>
+                <div class="form-group">
+                    <label>Type</label>
+                    <select id="habit-type">
+                        <option value="binary">Yes / No</option>
+                        <option value="time">Time Based (Target Duration)</option>
+                    </select>
+                </div>
+                <div class="form-group hidden" id="habit-target-group">
+                    <label>Target Minutes per Day</label>
+                    <input type="number" id="habit-target" min="1" value="30">
+                </div>
+                <div class="form-group">
+                    <label>Frequency</label>
+                    <select id="habit-freq">
+                        <option value="daily">Every Day</option>
+                        <option value="weekdays">Weekdays Only</option>
+                    </select>
+                </div>
+                 <div class="form-group">
+                    <label>Color</label>
+                    <input type="color" id="habit-color" value="#10b981">
+                </div>
+                <button type="submit" class="btn btn-primary">Save Habit</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
